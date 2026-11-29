@@ -17,6 +17,7 @@ import { createEmptyDoor, DAY_IDEAS, VOUCHER_SUGGESTIONS } from '../data/prompts
 import type { DoorContent } from '../types/calendar';
 import { blobToDataUrl, compressImageFile, isDoorFilled } from '../utils/storage';
 import { ModalDialog } from './ModalDialog';
+import { MusicPlayer } from './MusicPlayer';
 
 interface DoorEditorModalProps {
   day: number | null;
@@ -437,8 +438,14 @@ export function DoorEditorModal({
               className="mt-3 w-full rounded-2xl border border-[#E6DDD5] bg-[#FAF5EE] px-4 py-3 text-sm text-[#2E151A] outline-none transition focus:border-[#B91C2E] focus:ring-2 focus:ring-[#B91C2E]/15"
             />
             <p className="mt-2 text-xs text-[#7D666A]">
-              En la app, toca «Compartir» → «Copiar enlace» y pégalo aquí.
+              En la app de Spotify o YouTube, toca «Compartir» → «Copiar enlace» y pégalo aquí.
             </p>
+
+            {door.songUrl.trim() && (
+              <div className="mt-3">
+                <MusicPlayer url={door.songUrl} compact />
+              </div>
+            )}
           </section>
 
           {/* 6. Vale */}

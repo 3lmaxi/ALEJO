@@ -4,8 +4,8 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
-  ExternalLink,
   Heart,
+  Lock,
   Mic,
   Music,
   Sparkles,
@@ -19,6 +19,7 @@ import type { CalendarState, DoorContent, ThemeType } from '../types/calendar';
 import { playDoorOpenSound, playGiftOpenSound } from '../utils/sound';
 import { isDoorFilled } from '../utils/storage';
 import { ModalDialog } from './ModalDialog';
+import { MusicPlayer } from './MusicPlayer';
 import { WrapperIllustration } from './WrapperIllustration';
 
 interface RecipientViewProps {
@@ -225,23 +226,13 @@ function RecipientDoorContentModal({
 
             {/* Song */}
             {door.songUrl.trim() && (
-              <a
-                href={door.songUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-between gap-3 rounded-2xl border border-[#E6DDD5] bg-white p-4 shadow-2xs transition hover:border-[#C6973F]"
-              >
-                <div className="flex min-w-0 items-center gap-3">
-                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#590D1C] text-[#E7C873]">
-                    <Music className="h-5 w-5" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-[#2E151A]">Vuestra canción de hoy</p>
-                    <p className="truncate text-xs text-[#7D666A]">{door.songUrl}</p>
-                  </div>
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#590D1C]">
+                  <Music className="h-3.5 w-3.5 text-[#B91C2E]" />
+                  <span>Vuestra canción</span>
                 </div>
-                <ExternalLink className="h-4 w-4 shrink-0 text-[#590D1C]" />
-              </a>
+                <MusicPlayer url={door.songUrl} />
+              </div>
             )}
 
             {/* Voucher Ticket Card */}
@@ -278,9 +269,25 @@ export function RecipientView({
   const [isOpeningGift, setIsOpeningGift] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [activeDoorDay, setActiveDoorDay] = useState<number | null>(null);
+  const [lockedDoorDay, setLockedDoorDay] = useState<number | null>(null);
 
   const shell = getThemeShellClasses(state.settings.theme);
   const days = Array.from({ length: 24 }, (_, idx) => idx + 1);
+
+  // Una puerta 'day' está desbloqueada si:
+  // 1. Estamos en modo "Vista Previa" (para que el creador pueda probar cualquier puerta).
+  // 2. O si estamos en diciembre (o un mes posterior) y el día actual es >= day.
+  const isDoorUnlocked = (day: number): boolean => {
+    if (isPreviewBannerVisible) return true; // en vista previa el creador puede probar todo
+    const now = new Date();
+    const currentMonth = now.getMonth(); // 11 = diciembre
+    const currentDay = now.getDate();
+
+    if (currentMonth === 11) {
+      return currentDay >= day;
+    }
+    return currentMonth > 11;
+  };
 
   const handleOpenGift = () => {
     if (isOpeningGift) return;
@@ -293,6 +300,10 @@ export function RecipientView({
   };
 
   const handleOpenDoor = (day: number) => {
+    if (!isDoorUnlocked(day)) {
+      setLockedDoorDay(day);
+      return;
+    }
     playDoorOpenSound(soundEnabled, day === 24);
     onMarkDoorOpened(day);
     setActiveDoorDay(day);
@@ -406,6 +417,7 @@ export function RecipientView({
                   const style = getDoorCardStyle(day, state.settings.theme);
                   const isOpened = state.openedDoors.includes(day);
                   const isDay24 = day === 24;
+                  const unlocked = isDoorUnlocked(day);
 
                   return (
                     <motion.button
@@ -414,10 +426,12 @@ export function RecipientView({
                       initial={{ opacity: 0, scale: 0.92 }}
                       animate={{ opacity: 1, scale: 1 }}
                       transition={{ delay: day * 0.015, duration: 0.25 }}
-                      whileHover={{ y: -3, scale: 1.02 }}
-                      whileTap={{ scale: 0.96 }}
+                      whileHover={unlocked ? { y: -3, scale: 1.02 } : { scale: 0.99 }}
+                      whileTap={unlocked ? { scale: 0.96 } : {}}
                       onClick={() => handleOpenDoor(day)}
-                      className={`relative flex aspect-square flex-col items-center justify-center overflow-hidden rounded-2xl p-3 transition-shadow ${style.cardClass}`}
+                      className={`relative flex aspect-square flex-col items-center justify-center overflow-hidden rounded-2xl p-3 transition-shadow ${style.cardClass} ${
+                        !unlocked ? 'opacity-85 filter saturate-[0.85]' : ''
+                      }`}
                     >
                       {style.ribbonClass && (
                         <>
@@ -434,14 +448,21 @@ export function RecipientView({
                         <Sparkles className="absolute right-2.5 top-2.5 h-4 w-4 text-[#4A0916]" />
                       )}
 
-                      {isOpened && (
+                      {!unlocked ? (
+                        <span
+                          title={`Se abre el ${day} de diciembre`}
+                          className="absolute left-2.5 top-2.5 inline-flex h-6 w-6 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-xs shadow-xs"
+                        >
+                          <Lock className="h-3 w-3" />
+                        </span>
+                      ) : isOpened ? (
                         <span
                           title="Abierta"
                           className="absolute left-2.5 top-2.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-white/90 text-[#590D1C] shadow-2xs"
                         >
                           <Check className="h-3 w-3" strokeWidth={3} />
                         </span>
-                      )}
+                      ) : null}
 
                       <span className={`relative z-10 font-serif text-4xl font-bold sm:text-[42px] ${style.numClass}`}>
                         {day}
@@ -472,6 +493,49 @@ export function RecipientView({
         door={activeDoorDay !== null ? state.doors[activeDoorDay] : null}
         onClose={() => setActiveDoorDay(null)}
       />
+
+      {/* Modal de Puerta Bloqueada (fecha futura) */}
+      <ModalDialog
+        isOpen={lockedDoorDay !== null}
+        onClose={() => setLockedDoorDay(null)}
+        labelledBy="locked-door-title"
+        maxWidthClass="max-w-[420px]"
+      >
+        <div className="relative rounded-3xl border border-[#E6DDD5] bg-[#FAF5EE] p-6 text-center shadow-2xl sm:p-7">
+          <button
+            type="button"
+            onClick={() => setLockedDoorDay(null)}
+            aria-label="Cerrar"
+            className="absolute right-4 top-4 inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E6DDD5] bg-white text-[#590D1C] transition hover:border-[#C6973F]"
+          >
+            <X className="h-4 w-4" />
+          </button>
+
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#590D1C]/10 text-[#590D1C]">
+            <Lock className="h-7 w-7 text-[#B91C2E]" />
+          </div>
+
+          <h2 id="locked-door-title" className="mt-4 font-serif text-2xl font-semibold text-[#590D1C]">
+            Puerta {lockedDoorDay} bloqueada
+          </h2>
+
+          <p className="mt-2 text-sm text-[#7D666A]">
+            ¡Paciencia! Esta sorpresa solo se abrirá el{' '}
+            <span className="font-semibold text-[#590D1C]">
+              {lockedDoorDay} de diciembre
+            </span>
+            . Vuelve ese día para descubrir lo que hay dentro. ✨
+          </p>
+
+          <button
+            type="button"
+            onClick={() => setLockedDoorDay(null)}
+            className="mt-5 w-full rounded-full bg-[#590D1C] py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#4A0916]"
+          >
+            Entendido
+          </button>
+        </div>
+      </ModalDialog>
     </div>
   );
 }
