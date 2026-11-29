@@ -1,0 +1,112 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Playfair Display", Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --color-cream: #FAF5EE;
+  --color-burgundy: #590D1C;
+  --color-burgundy-dark: #4A0916;
+  --color-crimson: #B91C2E;
+  --color-gold-light: #E7C873;
+  --color-gold-dark: #C6973F;
+  --color-door-empty: #EAE4DC;
+  --color-border-soft: #E6DDD5;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #FAF5EE;
+    color: #2E151A;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100svh;
+  }
+}
+
+/* Native <dialog> modal scroll containment (modern-web-guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  padding: 0;
+  border: none;
+  background: transparent;
+  max-width: min(94vw, 680px);
+  max-height: 92svh;
+  overflow: visible;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(34, 8, 13, 0.62);
+  backdrop-filter: blur(5px);
+}
+
+/* Custom utility for gold gradient */
+.bg-gold-gradient {
+  background: linear-gradient(135deg, #E7C873 0%, #C6973F 100%);
+}
+
+.bg-gold-gradient-hover:hover {
+  background: linear-gradient(135deg, #EED488 0%, #CE9E47 100%);
+}
+
+/* Subtle custom scrollbar */
+.custom-scrollbar::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(230, 221, 213, 0.4);
+  border-radius: 9999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(185, 28, 46, 0.25);
+  border-radius: 9999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(185, 28, 46, 0.45);
+}
+
+/* Festive pattern backgrounds for recipient themes */
+.pattern-stripes-red {
+  background-color: #B91C2E;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.14),
+    rgba(255, 255, 255, 0.14) 8px,
+    transparent 8px,
+    transparent 16px
+  );
+}
+
+.pattern-dots-gold {
+  background-color: #590D1C;
+  background-image: radial-gradient(rgba(231, 200, 115, 0.36) 2px, transparent 2px);
+  background-size: 14px 14px;
+}
+
+.pattern-dots-cream {
+  background-color: #FAF5EE;
+  background-image: radial-gradient(rgba(185, 28, 46, 0.28) 2px, transparent 2px);
+  background-size: 14px 14px;
+}
+
+.pattern-stripes-green {
+  background-color: #1B4332;
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(231, 200, 115, 0.14),
+    rgba(231, 200, 115, 0.14) 8px,
+    transparent 8px,
+    transparent 16px
+  );
+}
