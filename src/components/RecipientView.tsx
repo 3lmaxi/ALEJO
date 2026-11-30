@@ -472,17 +472,7 @@ export function RecipientView({
                 })}
               </section>
 
-              {!isPreviewBannerVisible && (
-                <div className="mt-10 text-center">
-                  <button
-                    type="button"
-                    onClick={onBackToEditor}
-                    className={`text-xs font-medium underline underline-offset-4 opacity-70 transition hover:opacity-100 ${shell.subtext}`}
-                  >
-                    Volver al modo editor
-                  </button>
-                </div>
-              )}
+              {/* En modo regalo para el destinatario NO se muestra ningún enlace ni botón para ir al editor */}
             </div>
           </motion.main>
         )}
